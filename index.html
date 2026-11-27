@@ -1,0 +1,1795 @@
+<!doctype html>
+<html lang="ru" data-zcode-design>
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Программа курса «Сайт для бизнеса» для клуба «Терра»: 12 занятий по 2 часа, от идеи до опубликованного сайта на Astro, Tailwind и Markdown.">
+  <meta name="theme-color" content="#f4efe5">
+  <title>Сайт для бизнеса — программа курса · Клуб «Терра»</title>
+  <style>
+    :root {
+      --bg: #f4efe5;
+      --surface: #fbf7ef;
+      --fg: #211f1b;
+      --muted: #6f675b;
+      --border: #d8cfbf;
+      --accent: #b5522c;
+      --accent-ink: #8a3b1e;
+      --accent-soft: #e9d5c6;
+      --font-display: Georgia, "Times New Roman", Times, serif;
+      --font-body: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
+      --page: 1440px;
+      --topbar: 57px;
+    }
+
+    * { box-sizing: border-box; }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      html { scroll-behavior: auto; }
+    }
+
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--fg);
+      font-family: var(--font-body);
+      font-size: 17px;
+      line-height: 1.65;
+      -webkit-font-smoothing: antialiased;
+      text-rendering: optimizeLegibility;
+    }
+
+    ::selection {
+      background: var(--accent-soft);
+      color: var(--fg);
+    }
+
+    a {
+      color: inherit;
+      text-decoration-thickness: 1px;
+      text-underline-offset: 3px;
+    }
+
+    a:hover {
+      color: var(--accent-ink);
+    }
+
+    :focus-visible {
+      outline: 2px solid var(--accent-ink);
+      outline-offset: 3px;
+    }
+
+    .sr-only {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      padding: 0;
+      margin: -1px;
+      overflow: hidden;
+      clip: rect(0 0 0 0);
+      white-space: nowrap;
+      border: 0;
+    }
+
+    .skip-link {
+      position: fixed;
+      top: 10px;
+      left: 10px;
+      z-index: 100;
+      transform: translateY(-160%);
+      background: var(--fg);
+      color: var(--bg);
+      padding: 10px 14px;
+      font-size: 13px;
+      text-decoration: none;
+      border-radius: 2px;
+    }
+
+    .skip-link:focus {
+      transform: translateY(0);
+    }
+
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      min-height: var(--topbar);
+      padding: 10px 24px;
+      background: rgba(244, 239, 229, 0.94);
+      background: color-mix(in srgb, var(--bg) 94%, transparent);
+      -webkit-backdrop-filter: blur(10px);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      color: var(--fg);
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      text-decoration: none;
+      white-space: nowrap;
+    }
+
+    .brand svg {
+      flex: none;
+      display: block;
+    }
+
+    .actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .btn {
+      appearance: none;
+      background: transparent;
+      border: 1px solid var(--border);
+      color: var(--fg);
+      font: inherit;
+      font-size: 12px;
+      letter-spacing: 0.03em;
+      line-height: 1;
+      padding: 10px 12px;
+      min-height: 36px;
+      border-radius: 2px;
+      cursor: pointer;
+      transition: border-color 160ms ease, color 160ms ease, transform 160ms ease;
+    }
+
+    .btn:hover {
+      border-color: var(--fg);
+      color: var(--accent-ink);
+    }
+
+    .btn:active {
+      transform: translateY(1px);
+    }
+
+    .layout {
+      display: grid;
+      grid-template-columns: 250px minmax(0, 1fr) 230px;
+      max-width: var(--page);
+      margin: 0 auto;
+    }
+
+    .sidebar {
+      position: sticky;
+      top: var(--topbar);
+      align-self: start;
+      height: calc(100vh - var(--topbar));
+      overflow-y: auto;
+      padding: 32px 20px 48px 24px;
+      border-right: 1px solid var(--border);
+      font-size: 14px;
+      scrollbar-width: thin;
+    }
+
+    .nav-group {
+      margin-bottom: 26px;
+    }
+
+    .nav-label {
+      margin: 0 0 8px;
+      color: var(--muted);
+      font-size: 10px;
+      font-weight: 600;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+    }
+
+    .sidebar a {
+      display: block;
+      padding: 4px 0 4px 12px;
+      border-left: 1px solid transparent;
+      color: var(--muted);
+      text-decoration: none;
+      line-height: 1.45;
+    }
+
+    .sidebar a:hover {
+      color: var(--fg);
+    }
+
+    .sidebar a.active {
+      border-left-color: var(--accent);
+      color: var(--accent-ink);
+    }
+
+    .article {
+      min-width: 0;
+      padding: 56px 64px 96px;
+    }
+
+    .hero {
+      max-width: 840px;
+    }
+
+    .eyebrow {
+      margin: 0 0 18px;
+      color: var(--accent-ink);
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+    }
+
+    .hero h1 {
+      margin: 0;
+      font-family: var(--font-display);
+      font-weight: 400;
+      font-size: clamp(3rem, 6.4vw, 5.2rem);
+      line-height: 1.02;
+      letter-spacing: -0.03em;
+    }
+
+    .hero h1 em {
+      font-style: italic;
+    }
+
+    .deck {
+      max-width: 640px;
+      margin: 24px 0 0;
+      color: var(--muted);
+      font-size: 19px;
+      line-height: 1.5;
+    }
+
+    .stats {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      margin: 40px 0 0;
+      border-top: 1px solid var(--border);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .stat {
+      padding: 18px 16px 18px 0;
+      border-right: 1px solid var(--border);
+    }
+
+    .stat:last-child {
+      border-right: 0;
+    }
+
+    .stat strong {
+      display: block;
+      font-family: var(--font-display);
+      font-weight: 400;
+      font-size: 34px;
+      line-height: 1;
+      letter-spacing: -0.02em;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .stat span {
+      display: block;
+      margin-top: 6px;
+      color: var(--muted);
+      font-size: 12px;
+      letter-spacing: 0.03em;
+    }
+
+    .block {
+      margin-top: 72px;
+      scroll-margin-top: 80px;
+    }
+
+    .section-head {
+      max-width: 760px;
+    }
+
+    .section-head h2 {
+      margin: 0;
+      font-family: var(--font-display);
+      font-weight: 400;
+      font-size: clamp(2rem, 3.4vw, 2.8rem);
+      line-height: 1.1;
+      letter-spacing: -0.02em;
+    }
+
+    .section-head p {
+      max-width: 65ch;
+      margin: 14px 0 0;
+      color: var(--muted);
+    }
+
+    .about-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 40px;
+      margin-top: 32px;
+    }
+
+    .about-grid + .about-grid {
+      margin-top: 28px;
+    }
+
+    .about-grid h3 {
+      margin: 0 0 10px;
+      font-family: var(--font-display);
+      font-weight: 400;
+      font-size: 24px;
+      line-height: 1.2;
+      letter-spacing: -0.01em;
+    }
+
+    .about-grid ul {
+      margin: 0;
+      padding: 0;
+      list-style: none;
+    }
+
+    .about-grid li {
+      position: relative;
+      margin: 9px 0;
+      padding-left: 18px;
+      color: var(--muted);
+      font-size: 15px;
+      line-height: 1.55;
+    }
+
+    .about-grid li::before {
+      content: "—";
+      position: absolute;
+      left: 0;
+      color: var(--muted);
+    }
+
+    .pullquote {
+      max-width: 780px;
+      margin: 56px 0;
+      padding: 0;
+      font-family: var(--font-display);
+      font-size: clamp(1.6rem, 3vw, 2.2rem);
+      font-weight: 400;
+      line-height: 1.3;
+      letter-spacing: -0.01em;
+    }
+
+    .pullquote p {
+      margin: 0;
+    }
+
+    .pullquote footer {
+      margin-top: 14px;
+      color: var(--muted);
+      font-family: var(--font-body);
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+    }
+
+    code {
+      padding: 1px 4px;
+      border: 1px solid var(--border);
+      border-radius: 2px;
+      background: var(--surface);
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace;
+      font-size: 0.86em;
+      white-space: nowrap;
+    }
+
+    .principles {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 0 40px;
+      margin-top: 32px;
+      border-top: 1px solid var(--border);
+    }
+
+    .principle {
+      display: grid;
+      grid-template-columns: 38px minmax(0, 1fr);
+      gap: 14px;
+      padding: 18px 0;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .principle-num {
+      font-family: var(--font-display);
+      font-size: 24px;
+      line-height: 1;
+      color: var(--muted);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .principle h3 {
+      margin: 0 0 6px;
+      font-size: 16px;
+      font-weight: 600;
+      line-height: 1.3;
+    }
+
+    .principle p {
+      margin: 0;
+      color: var(--muted);
+      font-size: 15px;
+      line-height: 1.55;
+    }
+
+    table {
+      width: 100%;
+      margin-top: 28px;
+      border-collapse: collapse;
+      font-size: 15px;
+    }
+
+    th,
+    td {
+      padding: 12px 16px 12px 0;
+      border-top: 1px solid var(--border);
+      text-align: start;
+      vertical-align: top;
+    }
+
+    th {
+      font-weight: 600;
+      line-height: 1.4;
+    }
+
+    td {
+      color: var(--muted);
+      line-height: 1.55;
+    }
+
+    .stack-table th {
+      width: 34%;
+    }
+
+    .git-table th {
+      width: 20%;
+      white-space: nowrap;
+    }
+
+    .risk-table th {
+      width: 32%;
+    }
+
+    .modules {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      margin-top: 32px;
+      border-top: 1px solid var(--border);
+    }
+
+    .module {
+      padding: 18px 18px 0 0;
+      border-right: 1px solid var(--border);
+    }
+
+    .module:last-child {
+      border-right: 0;
+    }
+
+    .module-range {
+      color: var(--accent-ink);
+      font-size: 10px;
+      font-weight: 600;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+    }
+
+    .module h3 {
+      margin: 8px 0 6px;
+      font-family: var(--font-display);
+      font-weight: 400;
+      font-size: 22px;
+      line-height: 1.2;
+      letter-spacing: -0.01em;
+    }
+
+    .module p {
+      margin: 0;
+      color: var(--muted);
+      font-size: 14px;
+      line-height: 1.5;
+    }
+
+    .lessons {
+      position: relative;
+      margin-top: 44px;
+    }
+
+    .lessons::before {
+      content: "";
+      position: absolute;
+      inset-block: 0;
+      inset-inline-start: 27px;
+      width: 1px;
+      background: var(--border);
+    }
+
+    .lesson {
+      position: relative;
+      display: grid;
+      grid-template-columns: 56px minmax(0, 1fr);
+      gap: 28px;
+      padding: 32px 0 36px;
+      border-top: 1px solid var(--border);
+      scroll-margin-top: 80px;
+    }
+
+    .lesson-num {
+      position: relative;
+      z-index: 1;
+      align-self: start;
+      padding-block: 2px;
+      background: var(--bg);
+      color: var(--muted);
+      font-family: var(--font-display);
+      font-size: 36px;
+      line-height: 1;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .lesson-kicker {
+      margin: 0 0 4px;
+      color: var(--muted);
+      font-size: 10px;
+      font-weight: 600;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+    }
+
+    .lesson h3 {
+      margin: 0;
+      font-family: var(--font-display);
+      font-weight: 400;
+      font-size: 26px;
+      line-height: 1.15;
+      letter-spacing: -0.01em;
+    }
+
+    .lesson-lede {
+      max-width: 65ch;
+      margin: 10px 0 0;
+      color: var(--muted);
+      font-size: 16px;
+      line-height: 1.55;
+    }
+
+    .lesson-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px 28px;
+      margin: 20px 0 0;
+    }
+
+    .lesson-grid div {
+      padding-top: 10px;
+      border-top: 1px solid var(--border);
+    }
+
+    .lesson-grid dt {
+      color: var(--muted);
+      font-size: 10px;
+      font-weight: 600;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+    }
+
+    .lesson-grid dd {
+      margin: 4px 0 0;
+      font-size: 15px;
+      line-height: 1.55;
+    }
+
+    .note {
+      max-width: 760px;
+      margin: 28px 0 0;
+      padding: 18px 0;
+      border-top: 1px solid var(--border);
+      border-bottom: 1px solid var(--border);
+      color: var(--muted);
+      font-size: 15px;
+      line-height: 1.6;
+    }
+
+    .note strong {
+      color: var(--fg);
+    }
+
+    .checklist {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px 28px;
+      margin: 26px 0 0;
+      padding: 0;
+      list-style: none;
+    }
+
+    .checklist li {
+      position: relative;
+      padding-left: 20px;
+      font-size: 15px;
+      line-height: 1.5;
+    }
+
+    .checklist li::before {
+      content: "";
+      position: absolute;
+      left: 0;
+      top: 0.5em;
+      width: 8px;
+      height: 8px;
+      border: 1px solid var(--muted);
+    }
+
+    .steps {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 28px;
+      margin-top: 30px;
+    }
+
+    .step {
+      padding-top: 14px;
+      border-top: 1px solid var(--border);
+    }
+
+    .step-label {
+      color: var(--accent-ink);
+      font-size: 10px;
+      font-weight: 600;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+    }
+
+    .step h3 {
+      margin: 8px 0 6px;
+      font-family: var(--font-display);
+      font-weight: 400;
+      font-size: 22px;
+      line-height: 1.2;
+    }
+
+    .step p {
+      margin: 0;
+      color: var(--muted);
+      font-size: 15px;
+      line-height: 1.55;
+    }
+
+    .toc {
+      position: sticky;
+      top: var(--topbar);
+      align-self: start;
+      height: calc(100vh - var(--topbar));
+      overflow-y: auto;
+      padding: 56px 24px;
+      border-left: 1px solid var(--border);
+      font-size: 13px;
+      scrollbar-width: thin;
+    }
+
+    .toc-label {
+      margin: 0 0 10px;
+      color: var(--muted);
+      font-size: 10px;
+      font-weight: 600;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+    }
+
+    .toc a {
+      display: block;
+      padding: 4px 0;
+      color: var(--muted);
+      text-decoration: none;
+      line-height: 1.4;
+    }
+
+    .toc a:hover {
+      color: var(--fg);
+    }
+
+    .toc a.active {
+      color: var(--accent-ink);
+    }
+
+    .mobile-nav {
+      display: none;
+      margin: 0 0 32px;
+      border: 1px solid var(--border);
+      border-radius: 2px;
+    }
+
+    .mobile-nav summary {
+      padding: 12px 14px;
+      cursor: pointer;
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      list-style: none;
+    }
+
+    .mobile-nav summary::-webkit-details-marker {
+      display: none;
+    }
+
+    .mobile-nav summary::after {
+      content: "+";
+      float: right;
+      font-size: 16px;
+      line-height: 1;
+      color: var(--muted);
+    }
+
+    .mobile-nav[open] summary::after {
+      content: "−";
+    }
+
+    .mobile-links {
+      display: grid;
+      gap: 4px;
+      padding: 0 14px 14px;
+    }
+
+    .mobile-links a {
+      color: var(--muted);
+      font-size: 14px;
+      text-decoration: none;
+      padding: 4px 0;
+    }
+
+    .footer {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 12px 24px;
+      margin-top: 72px;
+      padding-top: 24px;
+      border-top: 1px solid var(--border);
+      color: var(--muted);
+      font-size: 12px;
+      line-height: 1.5;
+    }
+
+    .footer a {
+      color: var(--muted);
+    }
+
+    @media (max-width: 1200px) {
+      .layout {
+        grid-template-columns: 230px minmax(0, 1fr);
+      }
+
+      .toc {
+        display: none;
+      }
+    }
+
+    @media (max-width: 900px) {
+      .layout {
+        grid-template-columns: 1fr;
+      }
+
+      .sidebar {
+        display: none;
+      }
+
+      .article {
+        padding: 40px 28px 72px;
+      }
+
+      .mobile-nav {
+        display: block;
+      }
+
+      .about-grid,
+      .principles,
+      .lessons .lesson-grid,
+      .checklist {
+        grid-template-columns: 1fr;
+      }
+
+      .principles {
+        gap: 0;
+      }
+
+      .lessons::before {
+        display: none;
+      }
+
+      .lesson {
+        grid-template-columns: 1fr;
+        gap: 6px;
+      }
+
+      .lesson-num {
+        background: transparent;
+        font-size: 28px;
+      }
+    }
+
+    @media (max-width: 720px) {
+      .modules {
+        grid-template-columns: 1fr 1fr;
+      }
+
+      .module {
+        padding: 16px 16px 16px 0;
+      }
+
+      .module:nth-child(2) {
+        border-right: 0;
+      }
+
+      .module:nth-child(n + 3) {
+        border-top: 1px solid var(--border);
+      }
+
+      .steps {
+        grid-template-columns: 1fr;
+        gap: 0;
+      }
+
+      .step {
+        padding: 16px 0;
+        border-top: 1px solid var(--border);
+      }
+    }
+
+    @media (max-width: 640px) {
+      body {
+        font-size: 16px;
+      }
+
+      .hero h1 {
+        font-size: clamp(2.45rem, 10.8vw, 3rem);
+      }
+
+      .topbar {
+        padding: 8px 16px;
+      }
+
+      .brand span {
+        display: none;
+      }
+
+      .copy-btn {
+        display: none;
+      }
+
+      .article {
+        padding: 32px 20px 64px;
+      }
+
+      .stats {
+        grid-template-columns: 1fr 1fr;
+      }
+
+      .stat {
+        padding: 14px 12px 14px 0;
+      }
+
+      .stat:nth-child(2) {
+        border-right: 0;
+      }
+
+      .stat:nth-child(n + 3) {
+        border-top: 1px solid var(--border);
+      }
+
+      .stat strong {
+        font-size: 30px;
+      }
+
+      .deck {
+        font-size: 17px;
+      }
+
+      .lesson h3 {
+        font-size: 23px;
+      }
+
+      .modules {
+        grid-template-columns: 1fr;
+      }
+
+      .module {
+        padding: 16px 0;
+        border-right: 0;
+        border-top: 1px solid var(--border);
+      }
+
+      .module:first-child {
+        border-top: 0;
+      }
+
+      table,
+      tbody,
+      tr,
+      th,
+      td {
+        display: block;
+      }
+
+      tr {
+        padding: 12px 0;
+        border-top: 1px solid var(--border);
+      }
+
+      th,
+      td {
+        padding: 0;
+        border: 0;
+      }
+
+      th {
+        margin-bottom: 3px;
+      }
+
+      .stack-table th,
+      .git-table th,
+      .risk-table th {
+        width: auto;
+        white-space: normal;
+      }
+
+      .git-table th {
+        font-size: 12px;
+        letter-spacing: 0.06em;
+        text-transform: uppercase;
+        color: var(--muted);
+      }
+    }
+
+    @media print {
+      @page {
+        size: A4;
+        margin: 16mm 14mm;
+      }
+
+      html {
+        scroll-behavior: auto;
+      }
+
+      body {
+        background: #fff;
+        color: #000;
+        font-size: 10.5pt;
+        line-height: 1.45;
+      }
+
+      .topbar,
+      .sidebar,
+      .toc,
+      .mobile-nav,
+      .actions,
+      .skip-link {
+        display: none !important;
+      }
+
+      .layout {
+        display: block;
+        max-width: none;
+      }
+
+      .article {
+        max-width: none;
+        padding: 0;
+      }
+
+      .hero h1 {
+        font-size: 34pt;
+      }
+
+      .deck {
+        color: #333;
+        font-size: 13pt;
+      }
+
+      .stats {
+        border-color: #888;
+      }
+
+      .stat {
+        border-color: #888;
+      }
+
+      .stat span,
+      .section-head p,
+      .about-grid li,
+      .principle p,
+      .module p,
+      .lesson-lede,
+      .lesson-grid dd,
+      td,
+      .note,
+      .step p,
+      .footer {
+        color: #333;
+      }
+
+      .block {
+        margin-top: 20pt;
+        break-inside: auto;
+      }
+
+      .lesson {
+        break-inside: avoid;
+        page-break-inside: avoid;
+        padding: 18pt 0 20pt;
+      }
+
+      .lesson h3 {
+        font-size: 15pt;
+      }
+
+      .lesson-lede {
+        font-size: 10pt;
+      }
+
+      .lesson-grid {
+        gap: 8pt 16pt;
+        margin-top: 10pt;
+      }
+
+      .lesson-grid dd {
+        font-size: 9.5pt;
+      }
+
+      .lessons::before {
+        display: none;
+      }
+
+      .lesson-num {
+        background: transparent;
+      }
+
+      .lesson-grid div,
+      tr,
+      th,
+      td,
+      .principle,
+      .step {
+        border-color: #999;
+      }
+
+      a {
+        color: #000;
+        text-decoration: none;
+      }
+
+      .modules {
+        grid-template-columns: 1fr 1fr;
+      }
+
+      .module {
+        border-color: #999;
+      }
+
+      .pullquote {
+        font-size: 18pt;
+      }
+
+      .checklist {
+        grid-template-columns: 1fr 1fr;
+      }
+    }
+  </style>
+</head>
+<body id="top">
+  <a class="skip-link" href="#main">Перейти к содержанию</a>
+
+  <header class="topbar">
+    <a class="brand" href="#top" aria-label="К началу страницы">
+      <svg width="20" height="20" viewBox="0 0 20 20" fill="none" aria-hidden="true">
+        <rect x="1" y="1" width="18" height="18" stroke="currentColor" stroke-width="1.2"></rect>
+        <path d="M5.5 6.5h9M10 6.5v8" stroke="currentColor" stroke-width="1.2"></path>
+      </svg>
+      <span>Терра · программа курса</span>
+    </a>
+    <div class="actions">
+      <button class="btn" id="print" type="button">Печать / PDF</button>
+      <button class="btn copy-btn" id="copy" type="button">Скопировать ссылку</button>
+      <span class="sr-only" id="copy-status" aria-live="polite"></span>
+    </div>
+  </header>
+
+  <div class="layout">
+    <nav class="sidebar" aria-label="Разделы программы">
+      <div class="nav-group">
+        <p class="nav-label">О курсе</p>
+        <a href="#about">Для кого и результат</a>
+        <a href="#principles">Принципы</a>
+        <a href="#stack">Стек</a>
+      </div>
+      <div class="nav-group">
+        <p class="nav-label">Программа</p>
+        <a href="#program">Все 12 занятий</a>
+        <a href="#lesson-01">01 · Веб и ваш сайт</a>
+        <a href="#lesson-02">02 · HTML</a>
+        <a href="#lesson-03">03 · CSS и Tailwind</a>
+        <a href="#lesson-04">04 · Layout</a>
+        <a href="#lesson-05">05 · Компоненты</a>
+        <a href="#lesson-06">06 · JavaScript</a>
+        <a href="#lesson-07">07 · Формы</a>
+        <a href="#lesson-08">08 · SEO и аналитика</a>
+        <a href="#lesson-09">09 · Деплой и домен</a>
+        <a href="#lesson-10">10 · Контент</a>
+        <a href="#lesson-11">11 · AI и развитие</a>
+        <a href="#lesson-12">12 · Защита</a>
+      </div>
+      <div class="nav-group">
+        <p class="nav-label">Практика</p>
+        <a href="#git">Git-нить</a>
+        <a href="#homework">Домашка</a>
+        <a href="#materials">Материалы</a>
+      </div>
+      <div class="nav-group">
+        <p class="nav-label">Финал</p>
+        <a href="#assessment">Оценка</a>
+        <a href="#after">После курса</a>
+        <a href="#risks">Риски</a>
+        <a href="#check">Проверка</a>
+      </div>
+    </nav>
+
+    <main class="article" id="main">
+      <details class="mobile-nav">
+        <summary>К программе</summary>
+        <div class="mobile-links">
+          <a href="#about">Для кого и результат</a>
+          <a href="#principles">Принципы</a>
+          <a href="#stack">Стек</a>
+          <a href="#program">Все 12 занятий</a>
+          <a href="#lesson-01">01 · Веб и ваш сайт</a>
+          <a href="#lesson-02">02 · HTML</a>
+          <a href="#lesson-03">03 · CSS и Tailwind</a>
+          <a href="#lesson-04">04 · Layout</a>
+          <a href="#lesson-05">05 · Компоненты</a>
+          <a href="#lesson-06">06 · JavaScript</a>
+          <a href="#lesson-07">07 · Формы</a>
+          <a href="#lesson-08">08 · SEO и аналитика</a>
+          <a href="#lesson-09">09 · Деплой и домен</a>
+          <a href="#lesson-10">10 · Контент</a>
+          <a href="#lesson-11">11 · AI и развитие</a>
+          <a href="#lesson-12">12 · Защита</a>
+          <a href="#git">Git-нить</a>
+          <a href="#homework">Домашка</a>
+          <a href="#materials">Материалы</a>
+          <a href="#assessment">Оценка</a>
+          <a href="#after">После курса</a>
+          <a href="#risks">Риски</a>
+          <a href="#check">Проверка</a>
+        </div>
+      </details>
+
+      <header class="hero">
+        <p class="eyebrow">Клуб «Терра» · программа курса</p>
+        <h1>Сайт для бизнеса<br><em>за 12 занятий</em></h1>
+        <p class="deck">От идеи до опубликованного сайта, который можно поддерживать самому. Минимум теории, максимум практики на своём проекте.</p>
+        <div class="stats" aria-label="Ключевые параметры курса">
+          <div class="stat"><strong>12</strong><span>занятий</span></div>
+          <div class="stat"><strong>24</strong><span>часа практики</span></div>
+          <div class="stat"><strong>2</strong><span>часа в неделю</span></div>
+          <div class="stat"><strong>1</strong><span>свой сайт</span></div>
+        </div>
+      </header>
+
+      <section class="block" id="about" aria-labelledby="about-title">
+        <div class="section-head">
+          <h2 id="about-title">Для кого и что на выходе</h2>
+          <p>Курс для предпринимателей и экспертов, которым нужен сайт для своего дела — и которые не хотят зависеть от подрядчика на каждой правке.</p>
+        </div>
+        <div class="about-grid">
+          <div>
+            <h3>Кому подойдёт</h3>
+            <ul>
+              <li>Предпринимателям и экспертам, которые делают сайт для своего бизнеса или личного бренда.</li>
+              <li>Новичкам: опыт в коде не нужен, начинаем с того, как устроен веб.</li>
+              <li>Тем, кто уже пробовал конструкторы и упёрся в ограничения.</li>
+              <li>Тем, кто хочет понимать, что происходит с сайтом, а не получать «чёрный ящик».</li>
+            </ul>
+          </div>
+          <div>
+            <h3>Что нужно от вас</h3>
+            <ul>
+              <li>Ноутбук и зарядка; интернет в зале клуба.</li>
+              <li>2 часа в неделю на занятие и 30–60 минут на домашку.</li>
+              <li>Контент о бизнесе: услуги, тексты, фото, логотип — или заготовки, которые дособерём по ходу.</li>
+              <li>Доступ к домену, если он уже есть; если нет — разберёмся на 9-м занятии.</li>
+            </ul>
+          </div>
+        </div>
+        <div class="about-grid">
+          <div>
+            <h3>Что будет на выходе</h3>
+            <ul>
+              <li>Опубликованный адаптивный сайт, который открывается на телефоне и компьютере.</li>
+              <li>Работающая форма заявки с уведомлениями.</li>
+              <li>Яндекс.Метрика, цели и понятная картина трафика.</li>
+              <li>SEO-мета, sitemap, robots и Open Graph.</li>
+              <li>Умение менять контент и добавлять страницы без разработчика.</li>
+              <li>План развития на 3 месяца — что учить дальше и в каком порядке.</li>
+            </ul>
+          </div>
+          <div>
+            <h3>Чего здесь не будет</h3>
+            <ul>
+              <li>Глубокой алгоритмики и олимпиадных задач.</li>
+              <li>Фреймворков ради фреймворков: Vue и React — в плане развития после курса.</li>
+              <li>Бэкенда и баз данных: для сайта-визитки и лендинга они не нужны.</li>
+              <li>Обещания «стать разработчиком за 12 занятий» — обещаем работающий сайт и понятный маршрут.</li>
+            </ul>
+          </div>
+        </div>
+      </section>
+
+      <blockquote class="pullquote">
+        <p>Цель курса — не научить программировать. Цель — сделать так, чтобы сайт вашего бизнеса перестал быть чёрным ящиком.</p>
+        <footer>Принцип курса</footer>
+      </blockquote>
+
+      <section class="block" id="principles" aria-labelledby="principles-title">
+        <div class="section-head">
+          <h2 id="principles-title">Принципы</h2>
+          <p>Шесть правил, по которым строится каждое занятие и вся программа.</p>
+        </div>
+        <div class="principles">
+          <div class="principle">
+            <span class="principle-num">01</span>
+            <div>
+              <h3>20% теории / 80% практики</h3>
+              <p>Каждое занятие заканчивается работающим инкрементом на вашем сайте, а не конспектом.</p>
+            </div>
+          </div>
+          <div class="principle">
+            <span class="principle-num">02</span>
+            <div>
+              <h3>Один сквозной проект</h3>
+              <p>Всё делаем на сайте своего бизнеса. Никаких абстрактных упражнений «в стол».</p>
+            </div>
+          </div>
+          <div class="principle">
+            <span class="principle-num">03</span>
+            <div>
+              <h3>Git красной нитью</h3>
+              <p>Коммит на каждом занятии: история, откат, ветки. Это навык, который останется с вами.</p>
+            </div>
+          </div>
+          <div class="principle">
+            <span class="principle-num">04</span>
+            <div>
+              <h3>Только необходимый минимум</h3>
+              <p>Как устроен веб, HTML, CSS, минимум JavaScript, деплой и SEO. Без лишней теории.</p>
+            </div>
+          </div>
+          <div class="principle">
+            <span class="principle-num">05</span>
+            <div>
+              <h3>AI как помощник</h3>
+              <p>Учимся ставить задачу, проверять код и понимать diff, а не копировать вслепую.</p>
+            </div>
+          </div>
+          <div class="principle">
+            <span class="principle-num">06</span>
+            <div>
+              <h3>Два трека</h3>
+              <p>«Минимум» — сайт работает. «Плюс» — анимация, кастомный блок, дополнительная страница.</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="block" id="stack" aria-labelledby="stack-title">
+        <div class="section-head">
+          <h2 id="stack-title">Стек</h2>
+          <p>Выбираем инструменты, которые дают быстрый сайт и не требуют сервера. Всё можно менять на альтернативы.</p>
+        </div>
+        <table class="stack-table">
+          <tbody>
+            <tr>
+              <th scope="row">Каркас сайта</th>
+              <td>Astro + Tailwind CSS + Markdown / content collections. Контент отдельно от вёрстки, страницы собираются статикой.</td>
+            </tr>
+            <tr>
+              <th scope="row">Версии и публикация</th>
+              <td>Git + GitHub + Cloudflare Pages. Каждый пуш — новый деплой, у каждой ветки — preview-ссылка.</td>
+            </tr>
+            <tr>
+              <th scope="row">Заявки</th>
+              <td>Web3Forms или Formspree; для российских сервисов — Яндекс.Формы; продвинутый вариант — Telegram-бот.</td>
+            </tr>
+            <tr>
+              <th scope="row">Аналитика</th>
+              <td>Яндекс.Метрика: визиты, источники, цели и события. Cookie-баннер и согласие — по теме ПДн.</td>
+            </tr>
+            <tr>
+              <th scope="row">Домен</th>
+              <td>reg.ru или timeweb — по выбору. DNS, HTTPS и почта на домене разбираются на 9-м занятии.</td>
+            </tr>
+            <tr>
+              <th scope="row">Редактор и окружение</th>
+              <td>VS Code, Node LTS, Git. Всё ставится до курса по инструкции; запасной вариант — облачная IDE.</td>
+            </tr>
+            <tr>
+              <th scope="row">AI</th>
+              <td>ChatGPT, Claude, DeepSeek или Codeium — что доступно. Правило: понял diff → проверил → задеплоил.</td>
+            </tr>
+          </tbody>
+        </table>
+      </section>
+
+      <section class="block" id="program" aria-labelledby="program-title">
+        <div class="section-head">
+          <h2 id="program-title">Программа: 12 занятий</h2>
+          <p>Четыре модуля, один сквозной проект. Каждое занятие — 2 часа: короткая теория, практика на своём сайте, коммит и домашка.</p>
+        </div>
+
+        <div class="modules" aria-label="Модули курса">
+          <div class="module">
+            <p class="module-range">01–03</p>
+            <h3>Основа</h3>
+            <p>Как устроен веб, HTML, CSS и Tailwind. Собираем каркас и внешний вид.</p>
+          </div>
+          <div class="module">
+            <p class="module-range">04–06</p>
+            <h3>Форма и движение</h3>
+            <p>Адаптивность, компоненты и минимум JavaScript для интерактива.</p>
+          </div>
+          <div class="module">
+            <p class="module-range">07–09</p>
+            <h3>Запуск</h3>
+            <p>Формы, SEO, аналитика, домен и продакшн-чек-лист.</p>
+          </div>
+          <div class="module">
+            <p class="module-range">10–12</p>
+            <h3>Самостоятельность</h3>
+            <p>Контент без разработчика, AI, защита и план развития.</p>
+          </div>
+        </div>
+
+        <div class="lessons">
+          <section class="lesson" id="lesson-01" aria-labelledby="lesson-01-title">
+            <span class="lesson-num">01</span>
+            <div>
+              <p class="lesson-kicker">Модуль 1 · Основа</p>
+              <h3 id="lesson-01-title">Как устроен веб и ваш сайт</h3>
+              <p class="lesson-lede">Разбираем путь от адресной строки до готовой страницы и запускаем первый деплой.</p>
+              <dl class="lesson-grid">
+                <div><dt>Теория</dt><dd>Браузер, сервер, домен, хостинг, статика. Что такое фронтенд. Стек курса и структура Astro-проекта.</dd></div>
+                <div><dt>Практика</dt><dd>Бриф: цель, аудитория, разделы, референсы. Проверка окружения, клон стартера, локальный запуск, первый деплой.</dd></div>
+                <div><dt>Домашка</dt><dd>Заполнить бриф и прислать ссылку на задеплоенную страницу.</dd></div>
+                <div><dt>Результат</dt><dd>Живая стартовая страница и понимание, из чего состоит сайт.</dd></div>
+              </dl>
+            </div>
+          </section>
+
+          <section class="lesson" id="lesson-02" aria-labelledby="lesson-02-title">
+            <span class="lesson-num">02</span>
+            <div>
+              <p class="lesson-kicker">Модуль 1 · Основа</p>
+              <h3 id="lesson-02-title">HTML: структура и смысл</h3>
+              <p class="lesson-lede">Собираем каркас сайта из смысловых блоков, а не из «дивов ради дивов».</p>
+              <dl class="lesson-grid">
+                <div><dt>Теория</dt><dd>Семантика, заголовки, секции, ссылки, изображения, списки и формы. Структура лендинга.</dd></div>
+                <div><dt>Практика</dt><dd>Каркас своего сайта: hero, услуги, о компании, кейсы, отзывы, контакты, футер — с реальным контентом.</dd></div>
+                <div><dt>Домашка</dt><dd>Дописать тексты, добавить 2–3 изображения, сделать коммит.</dd></div>
+                <div><dt>Результат</dt><dd>Сайт с реальной структурой и контентом, пока без стилей.</dd></div>
+              </dl>
+            </div>
+          </section>
+
+          <section class="lesson" id="lesson-03" aria-labelledby="lesson-03-title">
+            <span class="lesson-num">03</span>
+            <div>
+              <p class="lesson-kicker">Модуль 1 · Основа</p>
+              <h3 id="lesson-03-title">CSS и Tailwind: внешний вид</h3>
+              <p class="lesson-lede">Превращаем каркас в узнаваемый сайт: цвет, шрифт, ритм, кнопки и карточки.</p>
+              <dl class="lesson-grid">
+                <div><dt>Теория</dt><dd>Каскад, box model, селекторы. Tailwind: утилиты, цвета, отступы, типографика. Дизайн-токены.</dd></div>
+                <div><dt>Практика</dt><dd>Стилизуем header, hero, кнопки и карточки; подключаем шрифты; задаём палитру.</dd></div>
+                <div><dt>Домашка</dt><dd>Стилизовать 2–3 секции и показать до/после.</dd></div>
+                <div><dt>Результат</dt><dd>Узнаваемый визуальный стиль вместо «чёрного на белом».</dd></div>
+              </dl>
+            </div>
+          </section>
+
+          <section class="lesson" id="lesson-04" aria-labelledby="lesson-04-title">
+            <span class="lesson-num">04</span>
+            <div>
+              <p class="lesson-kicker">Модуль 2 · Форма и движение</p>
+              <h3 id="lesson-04-title">Layout и адаптивность</h3>
+              <p class="lesson-lede">Делаем так, чтобы сайт одинаково хорошо выглядел на телефоне, планшете и десктопе.</p>
+              <dl class="lesson-grid">
+                <div><dt>Теория</dt><dd>Flexbox, grid, container, breakpoints, mobile-first. Как читать макет и не бояться отступов.</dd></div>
+                <div><dt>Практика</dt><dd>Сетки услуг и кейсов, адаптивный header, мобильное меню. Проверка на реальном телефоне.</dd></div>
+                <div><dt>Домашка</dt><dd>Проверить сайт на телефоне и исправить три проблемы.</dd></div>
+                <div><dt>Результат</dt><dd>Адаптивный сайт, которым не стыдно поделиться.</dd></div>
+              </dl>
+            </div>
+          </section>
+
+          <section class="lesson" id="lesson-05" aria-labelledby="lesson-05-title">
+            <span class="lesson-num">05</span>
+            <div>
+              <p class="lesson-kicker">Модуль 2 · Форма и движение</p>
+              <h3 id="lesson-05-title">Компоненты и порядок в коде</h3>
+              <p class="lesson-lede">Убираем копипаст: одинаковые блоки становятся компонентами, которые легко менять.</p>
+              <dl class="lesson-grid">
+                <div><dt>Теория</dt><dd>Astro-компоненты, props, slots, layouts. Переиспользование. Изображения: форматы, размеры, alt. Favicon и Open Graph.</dd></div>
+                <div><dt>Практика</dt><dd>Выносим секции в компоненты, приводим стили к системе, оптимизируем изображения.</dd></div>
+                <div><dt>Домашка</dt><dd>Рефакторинг одной секции + favicon и OG-картинка.</dd></div>
+                <div><dt>Результат</dt><dd>Аккуратная кодовая база, которую можно менять без страха.</dd></div>
+              </dl>
+            </div>
+          </section>
+
+          <section class="lesson" id="lesson-06" aria-labelledby="lesson-06-title">
+            <span class="lesson-num">06</span>
+            <div>
+              <p class="lesson-kicker">Модуль 2 · Форма и движение</p>
+              <h3 id="lesson-06-title">JavaScript: минимум для интерактива</h3>
+              <p class="lesson-lede">Ровно столько JavaScript, сколько нужно для меню, аккордеона и модалки — без глубокой теории.</p>
+              <dl class="lesson-grid">
+                <div><dt>Теория</dt><dd>Переменные, функции, события, DOM, консоль. Как читать ошибки и не паниковать.</dd></div>
+                <div><dt>Практика</dt><dd>Мобильное меню, FAQ-аккордеон, модалка, простой калькулятор или квиз.</dd></div>
+                <div><dt>Домашка</dt><dd>Добавить один интерактивный элемент на свой сайт.</dd></div>
+                <div><dt>Результат</dt><dd>Сайт, который реагирует на действия пользователя.</dd></div>
+              </dl>
+            </div>
+          </section>
+
+          <section class="lesson" id="lesson-07" aria-labelledby="lesson-07-title">
+            <span class="lesson-num">07</span>
+            <div>
+              <p class="lesson-kicker">Модуль 3 · Запуск</p>
+              <h3 id="lesson-07-title">Формы и заявки</h3>
+              <p class="lesson-lede">Сайт начинает приносить заявки: подключаем форму, уведомления и согласие на обработку данных.</p>
+              <dl class="lesson-grid">
+                <div><dt>Теория</dt><dd>HTML-формы, валидация, состояния. Куда уходят заявки. Согласие на ПДн и политика конфиденциальности.</dd></div>
+                <div><dt>Практика</dt><dd>Подключаем Web3Forms или Яндекс.Формы, настраиваем уведомления, тестируем отправку.</dd></div>
+                <div><dt>Домашка</dt><dd>Отправить тестовую заявку и проверить, что уведомление пришло.</dd></div>
+                <div><dt>Результат</dt><dd>Рабочая форма заявки, а не декоративное поле.</dd></div>
+              </dl>
+            </div>
+          </section>
+
+          <section class="lesson" id="lesson-08" aria-labelledby="lesson-08-title">
+            <span class="lesson-num">08</span>
+            <div>
+              <p class="lesson-kicker">Модуль 3 · Запуск</p>
+              <h3 id="lesson-08-title">SEO, скорость, аналитика</h3>
+              <p class="lesson-lede">Делаем сайт видимым для поиска и понятным для себя: мета, sitemap, Lighthouse и Метрика.</p>
+              <dl class="lesson-grid">
+                <div><dt>Теория</dt><dd>Meta, title/description, Open Graph, sitemap, robots, семантика. Lighthouse. Яндекс.Метрика, цели, cookie-баннер.</dd></div>
+                <div><dt>Практика</dt><dd>Проходим SEO-чек-лист, заполняем мета, генерируем sitemap, ставим Метрику, гоняем Lighthouse.</dd></div>
+                <div><dt>Домашка</dt><dd>Заполнить мета и настроить две цели в Метрике.</dd></div>
+                <div><dt>Результат</dt><dd>SEO-ready сайт с аналитикой и понятными метриками.</dd></div>
+              </dl>
+            </div>
+          </section>
+
+          <section class="lesson" id="lesson-09" aria-labelledby="lesson-09-title">
+            <span class="lesson-num">09</span>
+            <div>
+              <p class="lesson-kicker">Модуль 3 · Запуск</p>
+              <h3 id="lesson-09-title">Деплой и домен</h3>
+              <p class="lesson-lede">Выходим из локальной разработки: домен, HTTPS, продакшн-чек-лист и спокойный запуск.</p>
+              <dl class="lesson-grid">
+                <div><dt>Теория</dt><dd>CI/CD, preview-деплои, домен, DNS, HTTPS, почта на домене. Production checklist.</dd></div>
+                <div><dt>Практика</dt><dd>Подключаем домен и HTTPS, настраиваем 404 и редиректы, проверяем на разных устройствах.</dd></div>
+                <div><dt>Домашка</dt><dd>Финальная проверка продакшена по чек-листу.</dd></div>
+                <div><dt>Результат</dt><dd>Сайт на своём домене, а не на временной ссылке.</dd></div>
+              </dl>
+            </div>
+          </section>
+
+          <section class="lesson" id="lesson-10" aria-labelledby="lesson-10-title">
+            <span class="lesson-num">10</span>
+            <div>
+              <p class="lesson-kicker">Модуль 4 · Самостоятельность</p>
+              <h3 id="lesson-10-title">Контент и поддержка без разработчика</h3>
+              <p class="lesson-lede">Учимся менять тексты, добавлять страницы и откатывать версии, не заглядывая в код каждый раз.</p>
+              <dl class="lesson-grid">
+                <div><dt>Теория</dt><dd>Markdown и content collections. Редактирование через GitHub. Добавление страниц и кейсов. Бэкапы, версии и что не трогать.</dd></div>
+                <div><dt>Практика</dt><dd>Добавляем новую страницу или кейс, меняем контент, откатываем версию.</dd></div>
+                <div><dt>Домашка</dt><dd>Добавить кейс или страницу и показать результат.</dd></div>
+                <div><dt>Результат</dt><dd>Сайт, который можно обновлять самому.</dd></div>
+              </dl>
+            </div>
+          </section>
+
+          <section class="lesson" id="lesson-11" aria-labelledby="lesson-11-title">
+            <span class="lesson-num">11</span>
+            <div>
+              <p class="lesson-kicker">Модуль 4 · Самостоятельность</p>
+              <h3 id="lesson-11-title">AI и самостоятельное развитие</h3>
+              <p class="lesson-lede">Собираем рабочий процесс с AI и карту того, что учить дальше — без хаотичных курсов.</p>
+              <dl class="lesson-grid">
+                <div><dt>Теория</dt><dd>AI для объяснения кода, генерации, дебага и ревью. Промпты. Проверка качества. Документация и roadmap.</dd></div>
+                <div><dt>Практика</dt><dd>Добавляем фичу с AI, сравниваем варианты, проверяем diff, фиксируем удачные промпты.</dd></div>
+                <div><dt>Домашка</dt><dd>Реализовать одну фичу с AI и записать, что сработало.</dd></div>
+                <div><dt>Результат</dt><dd>Понятный маршрут развития и навык проверять AI-код.</dd></div>
+              </dl>
+            </div>
+          </section>
+
+          <section class="lesson" id="lesson-12" aria-labelledby="lesson-12-title">
+            <span class="lesson-num">12</span>
+            <div>
+              <p class="lesson-kicker">Модуль 4 · Самостоятельность</p>
+              <h3 id="lesson-12-title">Защита и план на 3 месяца</h3>
+              <p class="lesson-lede">Показываем сайты, получаем обратную связь и уходим с планом, а не с ощущением «а что дальше?».</p>
+              <dl class="lesson-grid">
+                <div><dt>Теория</dt><dd>Что дальше: JavaScript, Vue, бэкенд, SEO, аналитика. Как искать помощь и подрядчика. Как не бросить.</dd></div>
+                <div><dt>Практика</dt><dd>Презентации по 5–7 минут, обратная связь, финальный чек-лист.</dd></div>
+                <div><dt>Домашка</dt><dd>Финализировать сайт и подготовить план на 3 месяца.</dd></div>
+                <div><dt>Результат</dt><dd>Опубликованный сайт и понятный следующий шаг.</dd></div>
+              </dl>
+            </div>
+          </section>
+        </div>
+      </section>
+
+      <section class="block" id="git" aria-labelledby="git-title">
+        <div class="section-head">
+          <h2 id="git-title">Git-нить</h2>
+          <p>Git не отдельная лекция, а навык, который повторяется на каждом занятии. К концу курса вы умеете сохранять, откатывать и публиковать изменения.</p>
+        </div>
+        <table class="git-table">
+          <tbody>
+            <tr><th scope="row">Занятие 1</th><td><code>clone</code>, <code>status</code>, <code>add</code>, <code>commit</code>, <code>push</code>. Первый репозиторий и первый деплой.</td></tr>
+            <tr><th scope="row">Занятие 2</th><td><code>log</code>, <code>diff</code>, откат к предыдущему коммиту. Как не потерять работу.</td></tr>
+            <tr><th scope="row">Занятие 3</th><td>Ветки, <code>checkout</code>, слияние. Зачем пробовать изменения отдельно.</td></tr>
+            <tr><th scope="row">Занятие 9</th><td>Preview-деплои из ветки, CI/CD. Как проверить изменения до продакшена.</td></tr>
+            <tr><th scope="row">Занятие 10</th><td>Откат версии, бэкапы, <code>.gitignore</code>, секреты. Что нельзя коммитить.</td></tr>
+            <tr><th scope="row">Каждое занятие</th><td>Короткая шпаргалка и обязательный коммит. Git становится привычкой, а не страхом.</td></tr>
+          </tbody>
+        </table>
+      </section>
+
+      <section class="block" id="homework" aria-labelledby="homework-title">
+        <div class="section-head">
+          <h2 id="homework-title">Домашка</h2>
+          <p>Домашка нужна не для отчётности, а чтобы сайт двигался между встречами. Одна задача, 30–60 минут, всегда на своём проекте.</p>
+        </div>
+        <div class="about-grid">
+          <div>
+            <h3>Формат</h3>
+            <ul>
+              <li>Одна конкретная задача, которая двигает сайт.</li>
+              <li>30–60 минут; если не успели — разбираем на занятии.</li>
+              <li>Критерий приёмки: ссылка, скриншот или коммит.</li>
+              <li>В начале следующего занятия — 10 минут на разбор.</li>
+            </ul>
+          </div>
+          <div>
+            <h3>Два трека</h3>
+            <ul>
+              <li><strong>Минимум:</strong> сделать так, чтобы работало и было не стыдно показать.</li>
+              <li><strong>Плюс:</strong> анимация, новый блок, дополнительная страница или кастомный компонент.</li>
+              <li>Быстрые ученики не скучают, медленные не догоняют в панике.</li>
+              <li>Пропущенная домашка не блокирует следующее занятие: есть чек-лист, чтобы догнать.</li>
+            </ul>
+          </div>
+        </div>
+        <p class="note"><strong>Правило:</strong> лучше маленький работающий инкремент, чем большой недоделанный рефакторинг. Сайт должен оставаться живым на каждом шаге.</p>
+      </section>
+
+      <section class="block" id="materials" aria-labelledby="materials-title">
+        <div class="section-head">
+          <h2 id="materials-title">Материалы</h2>
+          <p>Что готовится к курсу: не только слайды, а рабочая среда, шаблон и чек-листы, которые остаются у учеников.</p>
+        </div>
+        <ul class="checklist">
+          <li>Предкурсовая инструкция: Node, Git, VS Code, GitHub, Cloudflare.</li>
+          <li>Стартер Astro + Tailwind + Markdown с готовыми секциями.</li>
+          <li>Эталонный демо-сайт для показа на занятиях.</li>
+          <li>12 конспектов занятий с пошаговой практикой.</li>
+          <li>Git-шпаргалка на одну страницу.</li>
+          <li>Чек-лист деплоя и домена: DNS, HTTPS, 404, редиректы.</li>
+          <li>SEO-чек-лист: мета, OG, sitemap, robots, Lighthouse.</li>
+          <li>Библиотека AI-промптов: объяснить, сгенерировать, проверить.</li>
+          <li>Roadmap на 3 месяца после курса.</li>
+          <li>Шаблон брифа и политики конфиденциальности.</li>
+          <li>Рубрика финальной защиты и форма обратной связи.</li>
+          <li>Короткое описание курса для каталога «Терры».</li>
+        </ul>
+      </section>
+
+      <section class="block" id="assessment" aria-labelledby="assessment-title">
+        <div class="section-head">
+          <h2 id="assessment-title">Оценка и защита</h2>
+          <p>Без экзаменов. Проверяем не знание терминов, а работающий сайт и способность объяснить свои решения.</p>
+        </div>
+        <ul class="checklist">
+          <li>Сайт опубликован и открывается на телефоне.</li>
+          <li>Есть домен и HTTPS или временный поддомен.</li>
+          <li>Форма заявки работает, уведомление приходит.</li>
+          <li>Установлена Метрика, настроены цели.</li>
+          <li>Заполнены мета, sitemap, robots, Open Graph.</li>
+          <li>Lighthouse — ориентир 80–90+ по основным категориям.</li>
+          <li>Есть оффер, услуги, кейсы или отзывы, контакты, политика.</li>
+          <li>Презентация 5–7 минут: что собрал, что было сложно, что дальше.</li>
+        </ul>
+        <p class="note">Сертификат — после защиты, если клуб поддерживает сертификаты. Главный результат — не бумага, а сайт, который можно показать клиенту.</p>
+      </section>
+
+      <section class="block" id="after" aria-labelledby="after-title">
+        <div class="section-head">
+          <h2 id="after-title">После курса</h2>
+          <p>Курс заканчивается, поддержка — нет. Задача — чтобы через три месяца вы не бросили сайт, а развивали его.</p>
+        </div>
+        <div class="steps">
+          <div class="step">
+            <p class="step-label">0–1 месяц</p>
+            <h3>Закрепить</h3>
+            <p>Telegram-чат для вопросов, разбор ошибок, обновляемый шаблон и чек-листы. Сайт живёт, контент обновляется.</p>
+          </div>
+          <div class="step">
+            <p class="step-label">1–3 месяца</p>
+            <h3>Углубить</h3>
+            <p>JavaScript, Vue, SEO и аналитика. Собрать ещё один сайт или страницу, чтобы навык не потерялся.</p>
+          </div>
+          <div class="step">
+            <p class="step-label">Дальше</p>
+            <h3>Выбрать путь</h3>
+            <p>Фриланс, найм или передача подрядчику. Понимание, что можно сделать самому, а что стоит делегировать.</p>
+          </div>
+        </div>
+        <p class="note">Опционально: ежемесячный Q&amp;A или office hours для выпускников. Формат обсуждается с клубом.</p>
+      </section>
+
+      <section class="block" id="risks" aria-labelledby="risks-title">
+        <div class="section-head">
+          <h2 id="risks-title">Риски и решения</h2>
+          <p>Что может пойти не так на группе взрослых предпринимателей — и как мы это снимаем заранее.</p>
+        </div>
+        <table class="risk-table">
+          <tbody>
+            <tr><th scope="row">Разный уровень</th><td>Предкурсовой опрос, парная работа, два трека в каждом занятии. Сильные помогают слабым, но не делают работу за них.</td></tr>
+            <tr><th scope="row">Технические сбои</th><td>Инструкция до курса, запасной облачный IDE, резерв времени на первом занятии. Ноутбуки проверяются заранее.</td></tr>
+            <tr><th scope="row">Занятость</th><td>Короткая домашка, конспекты и чек-листы. Разбор в начале занятия, чтобы пропущенное не копилось.</td></tr>
+            <tr><th scope="row">Нет контента</th><td>Заглушки, шаблон брифа, помощь AI с текстами. Сайт можно собрать на заготовках и наполнить позже.</td></tr>
+            <tr><th scope="row">Хостинг и домен</th><td>Бесплатный поддомен до 9-го занятия. Альтернативы: Cloudflare Pages, Netlify, GitHub Pages.</td></tr>
+            <tr><th scope="row">AI-галлюцинации</th><td>Правило «понял diff → проверил → задеплоил». AI не заменяет понимание, а ускоряет рутину.</td></tr>
+          </tbody>
+        </table>
+      </section>
+
+      <section class="block" id="check" aria-labelledby="check-title">
+        <div class="section-head">
+          <h2 id="check-title">Проверка</h2>
+          <p>Как убедиться, что курс и материалы действительно работают, а не выглядят красиво на слайдах.</p>
+        </div>
+        <ul class="checklist">
+          <li>Стартер собирается: <code>npm run build</code>, деплой на Cloudflare Pages.</li>
+          <li>Сайт проверен на телефоне, форма отправляет заявку, Метрика считает визиты.</li>
+          <li>Lighthouse прогнан до и после оптимизации.</li>
+          <li>Сухой прогон установки на чистом ноутбуке: сколько времени и где ломается.</li>
+          <li>Сверка: домашка занятия N → стартовое состояние занятия N+1.</li>
+          <li>Проверены российские сервисы и запасные варианты.</li>
+        </ul>
+      </section>
+
+      <footer class="footer">
+        <span>Программа курса для клуба «Терра» · 12 занятий × 2 часа · черновик для обсуждения</span>
+        <a href="#top">Вернуться к началу</a>
+      </footer>
+    </main>
+
+    <aside class="toc" aria-label="На этой странице">
+      <p class="toc-label">На этой странице</p>
+      <a href="#about">О курсе</a>
+      <a href="#principles">Принципы</a>
+      <a href="#stack">Стек</a>
+      <a href="#program">Программа</a>
+      <a href="#git">Git-нить</a>
+      <a href="#homework">Домашка</a>
+      <a href="#materials">Материалы</a>
+      <a href="#assessment">Оценка</a>
+      <a href="#after">После курса</a>
+      <a href="#risks">Риски</a>
+      <a href="#check">Проверка</a>
+    </aside>
+  </div>
+
+  <script>
+    (() => {
+      const sections = Array.from(document.querySelectorAll('main section[id]'));
+      const sidebarLinks = Array.from(document.querySelectorAll('.sidebar a'));
+      const tocLinks = Array.from(document.querySelectorAll('.toc a'));
+      const allLinks = [...sidebarLinks, ...tocLinks];
+
+      const setActive = (id) => {
+        const isLesson = id.startsWith('lesson-');
+        for (const link of allLinks) {
+          const target = link.getAttribute('href')?.slice(1);
+          const inToc = link.closest('.toc') !== null;
+          const active = inToc
+            ? target === id || (isLesson && target === 'program')
+            : target === id;
+          link.classList.toggle('active', active);
+          if (active) {
+            link.setAttribute('aria-current', 'location');
+          } else {
+            link.removeAttribute('aria-current');
+          }
+        }
+      };
+
+      let ticking = false;
+      const update = () => {
+        const marker = window.scrollY + 140;
+        let current = sections[0]?.id;
+        for (const section of sections) {
+          const top = section.getBoundingClientRect().top + window.scrollY;
+          if (top <= marker) current = section.id;
+        }
+        if (current) setActive(current);
+        ticking = false;
+      };
+
+      const onScroll = () => {
+        if (!ticking) {
+          ticking = true;
+          window.requestAnimationFrame(update);
+        }
+      };
+
+      window.addEventListener('scroll', onScroll, { passive: true });
+      window.addEventListener('resize', onScroll);
+      update();
+
+      const printButton = document.getElementById('print');
+      if (printButton) {
+        printButton.addEventListener('click', () => window.print());
+      }
+
+      const copyButton = document.getElementById('copy');
+      const copyStatus = document.getElementById('copy-status');
+      if (copyButton) {
+        copyButton.addEventListener('click', async () => {
+          const original = copyButton.textContent;
+          try {
+            await navigator.clipboard.writeText(window.location.href);
+          } catch (error) {
+            const area = document.createElement('textarea');
+            area.value = window.location.href;
+            area.setAttribute('readonly', '');
+            area.style.position = 'fixed';
+            area.style.opacity = '0';
+            document.body.appendChild(area);
+            area.select();
+            try { document.execCommand('copy'); } catch (e) {}
+            document.body.removeChild(area);
+          }
+          copyButton.textContent = 'Скопировано';
+          if (copyStatus) copyStatus.textContent = 'Ссылка скопирована в буфер обмена';
+          window.setTimeout(() => {
+            copyButton.textContent = original;
+            if (copyStatus) copyStatus.textContent = '';
+          }, 1800);
+        });
+      }
+
+      document.querySelectorAll('.mobile-nav a').forEach((link) => {
+        link.addEventListener('click', () => {
+          const details = link.closest('details');
+          if (details) details.open = false;
+        });
+      });
+    })();
+  </script>
+</body>
+</html>
