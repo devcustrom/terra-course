@@ -484,6 +484,10 @@
       border-right: 1px solid var(--border);
     }
 
+    .module + .module {
+      padding-left: 18px;
+    }
+
     .module:last-child {
       border-right: 0;
     }
@@ -839,6 +843,14 @@
         padding: 16px 16px 16px 0;
       }
 
+      .module + .module {
+        padding-left: 0;
+      }
+
+      .module:nth-child(even) {
+        padding-left: 16px;
+      }
+
       .module:nth-child(2) {
         border-right: 0;
       }
@@ -927,6 +939,11 @@
         padding: 16px 0;
         border-right: 0;
         border-top: 1px solid var(--border);
+      }
+
+      .module + .module,
+      .module:nth-child(even) {
+        padding-left: 0;
       }
 
       .module:first-child {
